@@ -1,0 +1,1 @@
+"""Telegram trading quiz bot."""
