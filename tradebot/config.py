@@ -1,3 +1,3 @@
-BOT_TOKEN = "7476593183:AAEEBFAYgQ-760LrGfI-mDkWE9ggROXIENU"
+BOT_TOKEN = ""
 CONTACT_USERNAME = "proigroktrak2"
 DB_PATH = "data/grisha_bot.sqlite3"
