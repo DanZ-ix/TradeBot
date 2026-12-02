@@ -1,3 +1,10 @@
-/data/grisha_bot.sqlite3
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-*
+*.sqlite3-*
+*.db-*
 /.venv/
 /.idea/
+__pycache__/
+/tradebot/config.py
