@@ -1,0 +1,13 @@
+[Unit]
+Description=TradeBot Telegram bot
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/TradeBot
+ExecStart=%h/TradeBot/.venv/bin/python -u %h/TradeBot/bot.py
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=default.target

@@ -5,9 +5,10 @@ from typing import Dict
 
 from aiogram import F, Router
 from aiogram.filters import Command, CommandStart
-from aiogram.types import FSInputFile, Message, ReplyKeyboardRemove
+from aiogram.types import CallbackQuery, FSInputFile, Message, ReplyKeyboardRemove
 
 from .database import Database
+from .gift import GIFT_CALLBACK, REVIEW_CALLBACK, receive_gift_callback, show_gift_menu
 from .keyboards import (
     RESTART_TEST, RESUME_TEST, START_TEST, question_keyboard, start_keyboard,
 )
@@ -54,10 +55,8 @@ async def send_final_result(message: Message, db: Database, telegram_id: int, se
 def build_router(db: Database) -> Router:
     router = Router()
 
-    @router.message(CommandStart())
-    async def cmd_start(message: Message):
-        await db.register_user(message.from_user)
-        active = await db.get_active_session(message.from_user.id)
+    async def show_quiz_menu(message: Message, user_id: int):
+        active = await db.get_active_session(user_id)
         if active:
             idx = int(active["current_question"])
             if idx < len(QUESTIONS):
@@ -68,6 +67,25 @@ def build_router(db: Database) -> Router:
                 )
                 return
         await message.answer(WELCOME, reply_markup=start_keyboard(False))
+
+    @router.message(CommandStart(deep_link=True, magic=F.args == "start_test"))
+    async def cmd_start(message: Message):
+        await db.register_user(message.from_user)
+        await show_quiz_menu(message, message.from_user.id)
+
+    @router.callback_query(F.data == REVIEW_CALLBACK)
+    async def open_review_quiz(callback: CallbackQuery):
+        await callback.answer()
+        if isinstance(callback.message, Message):
+            await db.register_user(callback.from_user)
+            await show_quiz_menu(callback.message, callback.from_user.id)
+
+    @router.message(CommandStart())
+    async def cmd_gift_start(message: Message):
+        await db.register_user(message.from_user)
+        await show_gift_menu(message)
+
+    router.callback_query.register(receive_gift_callback, F.data == GIFT_CALLBACK)
 
     @router.message(Command("cancel"))
     async def cmd_cancel(message: Message):
